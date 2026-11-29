@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#000000">
-    <title>All-in-One Media Downloader</title>
+    <title>Media Downloader - TikTok & Reddit</title>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
     <style>
@@ -499,13 +499,13 @@
     </div>
 
     <div class="card">
-        <img src="/icon-512.png" alt="All-in-One Downloader" class="main-logo" onerror="this.src='/logo.png'">
+        <img src="/icon-512.png" alt="Media Downloader" class="main-logo" onerror="this.src='/logo.png'">
         <h1>Media Downloader</h1>
-        <p class="subtitle">Download Videos, Photos & Audio from TikTok, Instagram, Facebook & Pinterest</p>
-        <div id="detectedPlatform" class="platform-badge">Auto-Detect: TikTok • IG • FB • Pinterest</div>
+        <p class="subtitle">Download Videos, Photos & Audio from TikTok & Reddit</p>
+        <div id="detectedPlatform" class="platform-badge">Auto-Detect: TikTok • Reddit</div>
 
         <div class="input-group">
-            <input type="url" id="mediaUrl" class="url-input" placeholder="Paste TikTok, IG, FB or Pinterest link..." required oninput="handleUrlInput()">
+            <input type="url" id="mediaUrl" class="url-input" placeholder="Paste TikTok or Reddit link..." required oninput="handleUrlInput()">
             <button type="button" id="clearUrlBtn" class="clear-btn" title="Clear link" onclick="clearInputLink()">&times;</button>
         </div>
         <button type="button" onclick="fetchMediaData()" class="btn-download" id="searchBtn">Download Now</button>
@@ -607,8 +607,6 @@
 </div>
 
 <script>
-    const FETCH_PROXY_ENDPOINT = "/api/fetch";
-
     // 1. PWA Install Logic
     let deferredPrompt;
     const installBtn = document.getElementById('installBtn');
@@ -658,13 +656,11 @@
 
     updateInstallButtonVisibility();
 
-    // 2. Platform Detection
+    // 2. Platform Detection (TikTok & Reddit)
     function detectPlatform(rawUrl) {
         const u = (rawUrl || '').toLowerCase();
         if (u.includes('tiktok.com')) return 'tiktok';
-        if (u.includes('instagram.com') || u.includes('instagr.am')) return 'instagram';
-        if (u.includes('facebook.com') || u.includes('fb.watch') || u.includes('fb.com')) return 'facebook';
-        if (u.includes('pinterest.com') || u.includes('pin.it')) return 'pinterest';
+        if (u.includes('reddit.com') || u.includes('redd.it')) return 'reddit';
         return 'unknown';
     }
 
@@ -675,10 +671,8 @@
         const p = detectPlatform(val);
         const labels = {
             tiktok: 'Detected: TikTok',
-            instagram: 'Detected: Instagram',
-            facebook: 'Detected: Facebook',
-            pinterest: 'Detected: Pinterest',
-            unknown: 'Auto-Detect: TikTok • IG • FB • Pinterest'
+            reddit: 'Detected: Reddit',
+            unknown: 'Auto-Detect: TikTok • Reddit'
         };
         badge.textContent = labels[p];
     }
@@ -888,7 +882,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 10. Provider Fetchers (TikTok + Worker Proxy for Instagram, Facebook, Pinterest)
+    // 10. Provider Fetchers (TikTok & Reddit)
     async function fetchTikTok(url) {
         const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
         const json = await res.json();
@@ -921,36 +915,62 @@
         };
     }
 
-    async function fetchGenericSocial(platform, url) {
-        const resp = await fetch(FETCH_PROXY_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ platform, url }),
-        });
+    async function fetchReddit(rawUrl) {
+        const cleanUrl = rawUrl.split('?')[0].replace(/\/+$/, '');
+        const jsonUrl = cleanUrl.endsWith('.json') ? cleanUrl : `${cleanUrl}.json`;
 
-        const json = await resp.json();
-        if (!resp.ok || !json || !json.ok || !json.data) {
-            throw new Error((json && json.error) || `${platform} media could not be fetched`);
+        const res = await fetch(jsonUrl);
+        if (!res.ok) throw new Error('Reddit fetch failed');
+        const arr = await res.json();
+        const post = arr?.[0]?.data?.children?.[0]?.data;
+        if (!post) throw new Error('Invalid Reddit post');
+
+        const images = [];
+        let videoUrl = '';
+
+        if (post.secure_media?.reddit_video?.fallback_url) {
+            videoUrl = post.secure_media.reddit_video.fallback_url;
+        } else if (post.media?.reddit_video?.fallback_url) {
+            videoUrl = post.media.reddit_video.fallback_url;
         }
 
-        const d = json.data;
-        const images = Array.isArray(d.images) ? d.images.filter(Boolean) : [];
-        const stdVideo = d.video || '';
-        const hdVideo = d.hd && d.hd !== stdVideo ? d.hd : '';
+        if (post.gallery_data?.items && post.media_metadata) {
+            for (const item of post.gallery_data.items) {
+                const meta = post.media_metadata[item.media_id];
+                const orig = meta?.s?.u || meta?.s?.gif;
+                if (orig) {
+                    images.push(orig.replace(/&amp;/g, '&'));
+                }
+            }
+        } else if (post.url && /\.(jpg|jpeg|png|webp)(\?|$)/i.test(post.url)) {
+            images.push(post.url);
+        } else if (post.preview?.images?.[0]?.source?.url) {
+            images.push(post.preview.images[0].source.url.replace(/&amp;/g, '&'));
+        }
+
+        const thumb = post.thumbnail && post.thumbnail.startsWith('http')
+            ? post.thumbnail
+            : (images[0] || '/icon-512.png');
 
         return {
-            platform,
-            title: d.title || `${platform} Media`,
-            cover: d.thumbnail || images[0] || '/icon-512.png',
-            authorName: d.author || `@${platform.toLowerCase()}`,
+            platform: 'Reddit',
+            title: post.title || 'Reddit Post',
+            cover: thumb,
+            authorName: post.author ? `u/${post.author}` : 'u/reddit',
             authorAvatar: '',
-            stats: { show: false },
+            stats: {
+                views: '—',
+                likes: formatCount(post.ups || post.score || 0),
+                comments: formatCount(post.num_comments || 0),
+                shares: '—',
+                show: true,
+            },
             images,
-            hdVideo,
-            stdVideo,
+            hdVideo: '',
+            stdVideo: videoUrl,
             wmVideo: '',
-            audio: d.audio || '',
-            prefix: platform.toLowerCase(),
+            audio: '',
+            prefix: 'reddit',
         };
     }
 
@@ -963,7 +983,7 @@
 
         const platform = detectPlatform(url);
         if (!url || platform === 'unknown') {
-            statusMsg.textContent = 'Please enter a valid TikTok, Instagram, Facebook, or Pinterest URL.';
+            statusMsg.textContent = 'Please enter a valid TikTok or Reddit URL.';
             return;
         }
 
@@ -974,16 +994,9 @@
         showProgress('Fetching media details...', 15);
 
         try {
-            let info;
-            if (platform === 'tiktok') {
-                info = await fetchTikTok(url);
-            } else if (platform === 'instagram') {
-                info = await fetchGenericSocial('Instagram', url);
-            } else if (platform === 'facebook') {
-                info = await fetchGenericSocial('Facebook', url);
-            } else {
-                info = await fetchGenericSocial('Pinterest', url);
-            }
+            const info = platform === 'tiktok'
+                ? await fetchTikTok(url)
+                : await fetchReddit(url);
 
             setProgressValue(65, 'Preparing download options...');
 
