@@ -607,6 +607,8 @@
 </div>
 
 <script>
+    const FETCH_PROXY_ENDPOINT = "/api/fetch";
+
     // 1. PWA Install Logic
     let deferredPrompt;
     const installBtn = document.getElementById('installBtn');
@@ -886,7 +888,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 10. Provider Fetchers (TikTok, Instagram, Facebook, Pinterest)
+    // 10. Provider Fetchers (TikTok + Worker Proxy for Instagram, Facebook, Pinterest)
     async function fetchTikTok(url) {
         const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
         const json = await res.json();
@@ -920,30 +922,18 @@
     }
 
     async function fetchGenericSocial(platform, url) {
-        // Public multi-platform endpoints with fallback
-        const endpoints = [
-            `https://api.ryzendesu.vip/api/downloader/all?url=${encodeURIComponent(url)}`,
-            `https://api.siputzx.my.id/api/d/alldl?url=${encodeURIComponent(url)}`,
-        ];
+        const resp = await fetch(FETCH_PROXY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ platform, url }),
+        });
 
-        let payload = null;
-        for (const ep of endpoints) {
-            try {
-                const r = await fetch(ep);
-                if (!r.ok) continue;
-                const j = await r.json();
-                const candidate = j && (j.data || j.result || j);
-                if (candidate && (candidate.url || candidate.video || candidate.medias || candidate.images || candidate.download)) {
-                    payload = candidate;
-                    break;
-                }
-            } catch (_) {}
-        }
-
-        if (!payload) {
+        const json = await resp.json();
+        if (!resp.ok || !json || !json.ok || !json.data) {
             throw new Error(`${platform} media could not be fetched`);
         }
 
+        const payload = json.data;
         const images = [];
         const videos = [];
 
@@ -966,7 +956,9 @@
             });
         }
 
-        const hdFromList = videos.find((v) => v.quality.includes('hd') || v.quality.includes('1080') || v.quality.includes('720'));
+        const hdFromList = videos.find(
+            (v) => v.quality.includes('hd') || v.quality.includes('1080') || v.quality.includes('720')
+        );
         const stdVideo =
             payload.video_no_watermark ||
             payload.no_watermark ||
@@ -983,23 +975,9 @@
             images.push(payload.url);
         }
 
-        const cover =
-            payload.thumbnail ||
-            payload.cover ||
-            images[0] ||
-            '/icon-512.png';
-
-        const title =
-            payload.title ||
-            payload.caption ||
-            payload.desc ||
-            `${platform} Post`;
-
-        const authorName =
-            payload.author ||
-            payload.username ||
-            payload.owner ||
-            `@${platform.toLowerCase()}`;
+        const cover = payload.thumbnail || payload.cover || images[0] || '/icon-512.png';
+        const title = payload.title || payload.caption || payload.desc || `${platform} Post`;
+        const authorName = payload.author || payload.username || payload.owner || `@${platform.toLowerCase()}`;
 
         return {
             platform,
