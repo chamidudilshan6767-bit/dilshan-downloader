@@ -930,67 +930,26 @@
 
         const json = await resp.json();
         if (!resp.ok || !json || !json.ok || !json.data) {
-            throw new Error(`${platform} media could not be fetched`);
+            throw new Error((json && json.error) || `${platform} media could not be fetched`);
         }
 
-        const payload = json.data;
-        const images = [];
-        const videos = [];
-
-        if (Array.isArray(payload.images)) {
-            payload.images.forEach((x) => {
-                if (typeof x === 'string') images.push(x);
-                else if (x && x.url) images.push(x.url);
-            });
-        }
-
-        if (Array.isArray(payload.medias)) {
-            payload.medias.forEach((m) => {
-                if (!m || !m.url) return;
-                const t = (m.type || m.extension || '').toLowerCase();
-                if (t.includes('image') || t.includes('photo') || t.includes('jpg') || t.includes('png') || t.includes('webp')) {
-                    images.push(m.url);
-                } else if (t.includes('video') || t.includes('mp4')) {
-                    videos.push({ url: m.url, quality: (m.quality || '').toLowerCase() });
-                }
-            });
-        }
-
-        const hdFromList = videos.find(
-            (v) => v.quality.includes('hd') || v.quality.includes('1080') || v.quality.includes('720')
-        );
-        const stdVideo =
-            payload.video_no_watermark ||
-            payload.no_watermark ||
-            payload.video ||
-            (videos[0] && videos[0].url) ||
-            (typeof payload.url === 'string' && payload.url.includes('.mp4') ? payload.url : '');
-
-        const hdVideo = hdFromList ? hdFromList.url : (payload.hd || stdVideo);
-
-        if (images.length === 0 && typeof payload.image === 'string' && payload.image) {
-            images.push(payload.image);
-        }
-        if (images.length === 0 && typeof payload.url === 'string' && /\.(jpg|jpeg|png|webp)(\?|$)/i.test(payload.url)) {
-            images.push(payload.url);
-        }
-
-        const cover = payload.thumbnail || payload.cover || images[0] || '/icon-512.png';
-        const title = payload.title || payload.caption || payload.desc || `${platform} Post`;
-        const authorName = payload.author || payload.username || payload.owner || `@${platform.toLowerCase()}`;
+        const d = json.data;
+        const images = Array.isArray(d.images) ? d.images.filter(Boolean) : [];
+        const stdVideo = d.video || '';
+        const hdVideo = d.hd && d.hd !== stdVideo ? d.hd : '';
 
         return {
             platform,
-            title,
-            cover,
-            authorName,
-            authorAvatar: payload.avatar || '',
+            title: d.title || `${platform} Media`,
+            cover: d.thumbnail || images[0] || '/icon-512.png',
+            authorName: d.author || `@${platform.toLowerCase()}`,
+            authorAvatar: '',
             stats: { show: false },
             images,
-            hdVideo: hdVideo && hdVideo !== stdVideo ? hdVideo : '',
+            hdVideo,
             stdVideo,
             wmVideo: '',
-            audio: payload.audio || payload.music || '',
+            audio: d.audio || '',
             prefix: platform.toLowerCase(),
         };
     }
