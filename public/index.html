@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#000000">
-    <title>Media Downloader - TikTok & Reddit</title>
+    <title>TikTok Downloader - All In One</title>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
     <style>
@@ -105,21 +105,10 @@
             text-transform: uppercase;
         }
         .subtitle {
-            font-size: 0.84rem;
+            font-size: 0.85rem;
             color: #999999;
-            margin-bottom: 14px;
+            margin-bottom: 22px;
             line-height: 1.45;
-        }
-        .platform-badge {
-            display: inline-block;
-            background: #121212;
-            border: 1px solid #2a2a2a;
-            color: #cccccc;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-bottom: 18px;
         }
 
         /* Input with Clear (X) Button */
@@ -440,7 +429,7 @@
             cursor: pointer;
         }
 
-        /* Download Another Video */
+        /* Download Another Video (SnapTik Style) */
         .another-wrap {
             margin-top: 16px;
             text-align: center;
@@ -492,23 +481,22 @@
 <div class="container">
     <div class="top-nav">
         <div class="brand">
-            <img src="/icon-512.png" alt="Media DL Icon" class="brand-icon" onerror="this.src='/logo.png'">
-            <span class="brand-name">Media DL</span>
+            <img src="/icon-512.png" alt="TikTok DL Icon" class="brand-icon" onerror="this.src='/logo.png'">
+            <span class="brand-name">TikTok DL</span>
         </div>
         <button type="button" class="btn-install" id="installBtn">Install App</button>
     </div>
 
     <div class="card">
-        <img src="/icon-512.png" alt="Media Downloader" class="main-logo" onerror="this.src='/logo.png'">
-        <h1>Media Downloader</h1>
-        <p class="subtitle">Download Videos, Photos & Audio from TikTok & Reddit</p>
-        <div id="detectedPlatform" class="platform-badge">Auto-Detect: TikTok • Reddit</div>
+        <img src="/icon-512.png" alt="TikTok Downloader" class="main-logo" onerror="this.src='/logo.png'">
+        <h1>TikTok Downloader</h1>
+        <p class="subtitle">Download TikTok Videos (HD / No Watermark), Slideshow Photos & MP3 Audio</p>
 
         <div class="input-group">
-            <input type="url" id="mediaUrl" class="url-input" placeholder="Paste TikTok or Reddit link..." required oninput="handleUrlInput()">
+            <input type="url" id="tiktokUrl" class="url-input" placeholder="https://vt.tiktok.com/..." required oninput="toggleClearBtn()">
             <button type="button" id="clearUrlBtn" class="clear-btn" title="Clear link" onclick="clearInputLink()">&times;</button>
         </div>
-        <button type="button" onclick="fetchMediaData()" class="btn-download" id="searchBtn">Download Now</button>
+        <button type="button" onclick="fetchVideoData()" class="btn-download" id="searchBtn">Download Now</button>
 
         <!-- Progress Bar -->
         <div id="progressWrapper" class="progress-wrapper">
@@ -524,10 +512,10 @@
         <div id="statusMsg" class="status-msg"></div>
 
         <div id="results" class="results-container">
-            <!-- Post Creator & Engagement Stats -->
+            <!-- Post Creator & Engagement Stats (SnapTik Style) -->
             <div class="post-meta-card">
                 <div class="post-top-row">
-                    <img id="previewImage" src="" alt="Preview" class="preview-media" onerror="this.src='/icon-512.png'">
+                    <img id="previewImage" src="" alt="Preview" class="preview-media">
                     <div class="post-info">
                         <p id="videoDesc" class="video-desc"></p>
                         <button type="button" id="readMoreBtn" class="read-more-btn" onclick="toggleDescription()">Read more</button>
@@ -537,7 +525,7 @@
                         </div>
                     </div>
                 </div>
-                <div id="statsRow" class="stats-row">
+                <div class="stats-row">
                     <div class="stat-box">
                         <div id="statViews" class="stat-val">0</div>
                         <div class="stat-lbl">Views</div>
@@ -557,9 +545,9 @@
                 </div>
             </div>
 
-            <!-- Photo / Carousel Selection Section -->
+            <!-- Photo Slideshow Selection Section -->
             <div id="photoSlideshow" class="slideshow-container">
-                <p class="download-options-title">Photos Found:</p>
+                <p class="download-options-title">TikTok Photos Found:</p>
                 <div class="photo-toolbar">
                     <label class="select-all-label">
                         <input type="checkbox" id="selectAllPhotos" checked onchange="toggleSelectAllPhotos()">
@@ -571,21 +559,21 @@
 
             <!-- Download Buttons List -->
             <div id="downloadOptions">
-                <p class="download-options-title">Select Format / Quality:</p>
+                <p class="download-options-title">Select Quality to Download:</p>
                 <div class="btn-group">
                     <button type="button" id="dlBulkPhotos" class="option-btn btn-primary-bw" style="display: none;" onclick="downloadSelectedPhotos()">
                         Download All Selected Photos
                     </button>
-                    <button type="button" id="dlHdNoWm" class="option-btn btn-primary-bw" style="display: none;">
+                    <button type="button" id="dlHdNoWm" class="option-btn btn-primary-bw">
                         Download HD Video (No Watermark)
                     </button>
-                    <button type="button" id="dlNoWm" class="option-btn btn-secondary-bw" style="display: none;">
-                        Download Video
+                    <button type="button" id="dlNoWm" class="option-btn btn-secondary-bw">
+                        Download Standard Video (No Watermark)
                     </button>
-                    <button type="button" id="dlWm" class="option-btn btn-secondary-bw" style="display: none;">
+                    <button type="button" id="dlWm" class="option-btn btn-secondary-bw">
                         Download Watermark Video
                     </button>
-                    <button type="button" id="dlAudio" class="option-btn btn-secondary-bw" style="display: none;">
+                    <button type="button" id="dlAudio" class="option-btn btn-secondary-bw">
                         Download Audio (MP3 / Sound)
                     </button>
                 </div>
@@ -593,7 +581,7 @@
 
             <!-- Download Another Video -->
             <div class="another-wrap">
-                <button type="button" class="btn-another" onclick="resetForAnotherMedia()">
+                <button type="button" class="btn-another" onclick="resetForAnotherVideo()">
                     Download Another Video
                 </button>
             </div>
@@ -656,28 +644,7 @@
 
     updateInstallButtonVisibility();
 
-    // 2. Platform Detection (TikTok & Reddit)
-    function detectPlatform(rawUrl) {
-        const u = (rawUrl || '').toLowerCase();
-        if (u.includes('tiktok.com')) return 'tiktok';
-        if (u.includes('reddit.com') || u.includes('redd.it')) return 'reddit';
-        return 'unknown';
-    }
-
-    function handleUrlInput() {
-        toggleClearBtn();
-        const val = document.getElementById('mediaUrl').value.trim();
-        const badge = document.getElementById('detectedPlatform');
-        const p = detectPlatform(val);
-        const labels = {
-            tiktok: 'Detected: TikTok',
-            reddit: 'Detected: Reddit',
-            unknown: 'Auto-Detect: TikTok • Reddit'
-        };
-        badge.textContent = labels[p];
-    }
-
-    // 3. Description Read More Toggle
+    // 2. Description Read More Toggle
     function toggleDescription() {
         const desc = document.getElementById('videoDesc');
         const btn = document.getElementById('readMoreBtn');
@@ -689,7 +656,7 @@
         const desc = document.getElementById('videoDesc');
         const btn = document.getElementById('readMoreBtn');
         desc.classList.remove('expanded');
-        desc.textContent = text || 'Media Post';
+        desc.textContent = text || 'TikTok Media';
         btn.textContent = 'Read more';
 
         requestAnimationFrame(() => {
@@ -698,21 +665,21 @@
         });
     }
 
-    // 4. Input Clear Button Helpers
+    // 3. Input Clear Button Helpers
     function toggleClearBtn() {
-        const input = document.getElementById('mediaUrl');
+        const input = document.getElementById('tiktokUrl');
         const clearBtn = document.getElementById('clearUrlBtn');
         clearBtn.style.display = input.value.trim().length > 0 ? 'flex' : 'none';
     }
 
     function clearInputLink() {
-        const input = document.getElementById('mediaUrl');
+        const input = document.getElementById('tiktokUrl');
         input.value = '';
-        handleUrlInput();
+        toggleClearBtn();
         input.focus();
     }
 
-    // 5. Progress Bar Helpers
+    // 4. Progress Bar Helpers
     let progressTimer = null;
 
     function showProgress(labelText, startPercent = 15) {
@@ -762,7 +729,7 @@
         setProgressValue(0, 'Processing...');
     }
 
-    // 6. Number Formatting Helper
+    // 5. Number Formatting Helper (e.g. 86.3K, 1.2M)
     function formatCount(num) {
         const n = Number(num);
         if (!Number.isFinite(n) || n < 0) return '0';
@@ -771,7 +738,7 @@
         return String(n);
     }
 
-    // 7. Direct Blob Download (No New Tab)
+    // 6. Direct Blob Download (No New Tab)
     async function triggerDirectDownload(url, filename, btnEl, useOwnProgress = true) {
         const statusMsg = document.getElementById('statusMsg');
         if (!url) return false;
@@ -817,7 +784,7 @@
         }
     }
 
-    // 8. Photo Bulk Select & Download
+    // 7. Photo Bulk Select & Download
     function toggleSelectAllPhotos() {
         const master = document.getElementById('selectAllPhotos');
         const checks = document.querySelectorAll('.photo-check');
@@ -861,7 +828,7 @@
             const photoNum = checks[i].dataset.index;
             const pct = Math.round(((i + 1) / checks.length) * 95);
             setProgressValue(pct, `Photo ${i + 1} of ${checks.length}...`);
-            await triggerDirectDownload(imgUrl, `media-photo-${photoNum}.jpg`, null, false);
+            await triggerDirectDownload(imgUrl, `tiktok-photo-${photoNum}.jpg`, null, false);
             await new Promise((r) => setTimeout(r, 250));
         }
 
@@ -870,120 +837,28 @@
         updateSelectedCountLabel();
     }
 
-    // 9. Reset for Another Media
-    function resetForAnotherMedia() {
+    // 8. Reset for Another Video
+    function resetForAnotherVideo() {
         document.getElementById('results').style.display = 'none';
         document.getElementById('statusMsg').textContent = '';
         hideProgress();
-        const input = document.getElementById('mediaUrl');
+        const input = document.getElementById('tiktokUrl');
         input.value = '';
-        handleUrlInput();
+        toggleClearBtn();
         input.focus();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 10. Provider Fetchers (TikTok & Reddit)
-    async function fetchTikTok(url) {
-        const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
-        const json = await res.json();
-        if (!json || json.code !== 0 || !json.data) {
-            throw new Error(json && json.msg ? json.msg : 'TikTok fetch failed');
-        }
-        const d = json.data;
-        const author = d.author || {};
-        const handle = author.unique_id ? `@${author.unique_id.replace(/^@/, '')}` : '@tiktok';
-
-        return {
-            platform: 'TikTok',
-            title: d.title || 'TikTok Media',
-            cover: d.cover || d.origin_cover || '/icon-512.png',
-            authorName: author.nickname ? `${author.nickname} (${handle})` : handle,
-            authorAvatar: author.avatar || '',
-            stats: {
-                views: formatCount(d.play_count),
-                likes: formatCount(d.digg_count),
-                comments: formatCount(d.comment_count),
-                shares: formatCount(d.share_count),
-                show: true,
-            },
-            images: Array.isArray(d.images) ? d.images : [],
-            hdVideo: d.hdplay || d.play || '',
-            stdVideo: d.play || '',
-            wmVideo: d.wmplay || '',
-            audio: d.music || '',
-            prefix: 'tiktok',
-        };
-    }
-
-    async function fetchReddit(rawUrl) {
-        const cleanUrl = rawUrl.split('?')[0].replace(/\/+$/, '');
-        const jsonUrl = cleanUrl.endsWith('.json') ? cleanUrl : `${cleanUrl}.json`;
-
-        const res = await fetch(jsonUrl);
-        if (!res.ok) throw new Error('Reddit fetch failed');
-        const arr = await res.json();
-        const post = arr?.[0]?.data?.children?.[0]?.data;
-        if (!post) throw new Error('Invalid Reddit post');
-
-        const images = [];
-        let videoUrl = '';
-
-        if (post.secure_media?.reddit_video?.fallback_url) {
-            videoUrl = post.secure_media.reddit_video.fallback_url;
-        } else if (post.media?.reddit_video?.fallback_url) {
-            videoUrl = post.media.reddit_video.fallback_url;
-        }
-
-        if (post.gallery_data?.items && post.media_metadata) {
-            for (const item of post.gallery_data.items) {
-                const meta = post.media_metadata[item.media_id];
-                const orig = meta?.s?.u || meta?.s?.gif;
-                if (orig) {
-                    images.push(orig.replace(/&amp;/g, '&'));
-                }
-            }
-        } else if (post.url && /\.(jpg|jpeg|png|webp)(\?|$)/i.test(post.url)) {
-            images.push(post.url);
-        } else if (post.preview?.images?.[0]?.source?.url) {
-            images.push(post.preview.images[0].source.url.replace(/&amp;/g, '&'));
-        }
-
-        const thumb = post.thumbnail && post.thumbnail.startsWith('http')
-            ? post.thumbnail
-            : (images[0] || '/icon-512.png');
-
-        return {
-            platform: 'Reddit',
-            title: post.title || 'Reddit Post',
-            cover: thumb,
-            authorName: post.author ? `u/${post.author}` : 'u/reddit',
-            authorAvatar: '',
-            stats: {
-                views: '—',
-                likes: formatCount(post.ups || post.score || 0),
-                comments: formatCount(post.num_comments || 0),
-                shares: '—',
-                show: true,
-            },
-            images,
-            hdVideo: '',
-            stdVideo: videoUrl,
-            wmVideo: '',
-            audio: '',
-            prefix: 'reddit',
-        };
-    }
-
-    async function fetchMediaData() {
-        const urlInput = document.getElementById('mediaUrl');
+    // 9. TikTok Video, Photo & Audio Fetch Logic
+    async function fetchVideoData() {
+        const urlInput = document.getElementById('tiktokUrl');
         const url = urlInput.value.trim();
         const searchBtn = document.getElementById('searchBtn');
         const statusMsg = document.getElementById('statusMsg');
         const resultsEl = document.getElementById('results');
 
-        const platform = detectPlatform(url);
-        if (!url || platform === 'unknown') {
-            statusMsg.textContent = 'Please enter a valid TikTok or Reddit URL.';
+        if (!url || !url.includes('tiktok.com')) {
+            statusMsg.textContent = 'Please enter a valid TikTok URL.';
             return;
         }
 
@@ -991,47 +866,51 @@
         searchBtn.textContent = 'Fetching...';
         statusMsg.textContent = 'Fetching media details...';
         resultsEl.style.display = 'none';
-        showProgress('Fetching media details...', 15);
+        showProgress('Fetching TikTok details...', 15);
 
         try {
-            const info = platform === 'tiktok'
-                ? await fetchTikTok(url)
-                : await fetchReddit(url);
+            const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`;
+            const response = await fetch(apiUrl);
+            setProgressValue(65, 'Parsing media links...');
+            const json = await response.json();
 
-            setProgressValue(65, 'Preparing download options...');
+            if (!json || json.code !== 0 || !json.data) {
+                throw new Error(json && json.msg ? json.msg : 'Data fetch failed');
+            }
 
-            document.getElementById('previewImage').src = info.cover || '/icon-512.png';
-            setupDescriptionClamp(info.title);
+            const data = json.data;
+            const author = data.author || {};
+            const rawUsername = author.unique_id || author.id || 'creator';
+            const displayAuthor = rawUsername.startsWith('@') ? rawUsername : `@${rawUsername}`;
+
+            document.getElementById('previewImage').src = data.cover || data.origin_cover || '/icon-512.png';
+            setupDescriptionClamp(data.title || 'TikTok Media');
 
             const avatarEl = document.getElementById('authorAvatar');
-            if (info.authorAvatar) {
-                avatarEl.src = info.authorAvatar;
+            if (author.avatar) {
+                avatarEl.src = author.avatar;
                 avatarEl.style.display = 'block';
             } else {
                 avatarEl.style.display = 'none';
             }
-            document.getElementById('authorHandle').textContent = info.authorName;
+            document.getElementById('authorHandle').textContent = author.nickname
+                ? `${author.nickname} (${displayAuthor})`
+                : displayAuthor;
 
-            const statsRow = document.getElementById('statsRow');
-            if (info.stats && info.stats.show) {
-                statsRow.style.display = 'grid';
-                document.getElementById('statViews').textContent = info.stats.views;
-                document.getElementById('statLikes').textContent = info.stats.likes;
-                document.getElementById('statComments').textContent = info.stats.comments;
-                document.getElementById('statShares').textContent = info.stats.shares;
-            } else {
-                statsRow.style.display = 'none';
-            }
+            document.getElementById('statViews').textContent = formatCount(data.play_count);
+            document.getElementById('statLikes').textContent = formatCount(data.digg_count);
+            document.getElementById('statComments').textContent = formatCount(data.comment_count);
+            document.getElementById('statShares').textContent = formatCount(data.share_count);
 
             const slideshowEl = document.getElementById('photoSlideshow');
             const photoGridEl = document.getElementById('photoGrid');
             const bulkPhotosBtn = document.getElementById('dlBulkPhotos');
 
-            if (Array.isArray(info.images) && info.images.length > 0) {
+            if (Array.isArray(data.images) && data.images.length > 0) {
                 slideshowEl.style.display = 'block';
                 bulkPhotosBtn.style.display = 'flex';
                 photoGridEl.innerHTML = '';
-                info.images.forEach((imgUrl, idx) => {
+                data.images.forEach((imgUrl, idx) => {
                     const photoIndex = idx + 1;
                     const div = document.createElement('div');
                     div.className = 'photo-item';
@@ -1052,7 +931,7 @@
                     btn.type = 'button';
                     btn.className = 'photo-dl-btn';
                     btn.textContent = `Download Photo ${photoIndex}`;
-                    btn.onclick = () => triggerDirectDownload(imgUrl, `${info.prefix}-photo-${photoIndex}.jpg`, btn, true);
+                    btn.onclick = () => triggerDirectDownload(imgUrl, `tiktok-photo-${photoIndex}.jpg`, btn, true);
 
                     div.appendChild(chk);
                     div.appendChild(img);
@@ -1066,28 +945,15 @@
                 photoGridEl.innerHTML = '';
             }
 
-            const hdBtn = document.getElementById('dlHdNoWm');
-            const stdBtn = document.getElementById('dlNoWm');
-            stdBtn.textContent = info.platform === 'TikTok'
-                ? 'Download Standard Video (No Watermark)'
-                : `Download ${info.platform} Video`;
+            const noWmUrl = data.play || '';
+            const hdUrl = data.hdplay || data.play || '';
+            const wmUrl = data.wmplay || data.play || '';
+            const audioUrl = data.music || '';
 
-            bindDownloadBtn('dlHdNoWm', info.hdVideo, `${info.prefix}-hd.mp4`);
-            bindDownloadBtn('dlNoWm', info.stdVideo, `${info.prefix}-video.mp4`);
-            bindDownloadBtn('dlWm', info.wmVideo, `${info.prefix}-watermark.mp4`);
-            bindDownloadBtn('dlAudio', info.audio, `${info.prefix}-audio.mp3`);
-
-            const hasAnyDownload =
-                (info.images && info.images.length > 0) ||
-                Boolean(info.hdVideo || info.stdVideo || info.wmVideo || info.audio);
-
-            if (!hasAnyDownload) {
-                throw new Error('No downloadable media found');
-            }
-
-            if (info.platform === 'TikTok' && info.hdVideo) {
-                hdBtn.style.display = 'flex';
-            }
+            bindDownloadBtn('dlHdNoWm', hdUrl, 'tiktok-hd.mp4');
+            bindDownloadBtn('dlNoWm', noWmUrl, 'tiktok-no-watermark.mp4');
+            bindDownloadBtn('dlWm', wmUrl, 'tiktok-watermark.mp4');
+            bindDownloadBtn('dlAudio', audioUrl, 'tiktok-audio.mp3');
 
             finishProgress('Media ready');
             resultsEl.style.display = 'block';
@@ -1095,7 +961,7 @@
             resultsEl.scrollIntoView({ behavior: 'smooth' });
         } catch (err) {
             hideProgress();
-            statusMsg.textContent = 'Unable to fetch media. Make sure the link is public and try again.';
+            statusMsg.textContent = 'Unable to fetch download links. Check if the link is public and try again.';
         } finally {
             searchBtn.disabled = false;
             searchBtn.textContent = 'Download Now';
