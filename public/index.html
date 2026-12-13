@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#000000">
     <title>TikTok Downloader - All In One</title>
     <link rel="manifest" href="/manifest.json">
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+    <link id="faviconLink" rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
     <style>
         * {
             box-sizing: border-box;
@@ -23,54 +23,51 @@
         html, body {
             background-color: #000000;
             color: #ffffff;
+            min-height: 100vh;
         }
         body {
             padding: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-height: 100vh;
-            justify-content: flex-start;
-        }
-        .container {
-            width: 100%;
-            max-width: 450px;
-            margin-top: 16px;
+            justify-content: space-between;
         }
 
-        /* Top Navigation Header */
+        /* Top Navigation Header - Full Width on Desktop */
         .top-nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
             width: 100%;
+            max-width: 1200px;
             margin-bottom: 24px;
+            padding: 4px 0;
         }
         .brand {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
         .brand-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
             border: 1px solid #333333;
             object-fit: cover;
             background: #111111;
         }
         .brand-name {
             font-weight: 700;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             color: #ffffff;
         }
         .btn-install {
             background: #ffffff;
             color: #000000;
             border: 1px solid #ffffff;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-size: 0.85rem;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
             font-weight: 600;
             cursor: pointer;
             display: none;
@@ -78,69 +75,84 @@
             gap: 6px;
         }
 
-        /* Main Downloader Card */
+        /* Main Container - Seamless with Background & Responsive for Desktop */
+        .container {
+            width: 100%;
+            max-width: 720px;
+            margin: auto 0;
+            padding: 10px 0 30px 0;
+        }
+
+        /* Seamless Main Section (No Box/Border) */
         .card {
-            background: #090909;
-            border: 1px solid #222222;
-            border-radius: 20px;
-            padding: 28px 20px;
+            background: transparent;
+            border: none;
+            padding: 16px 0;
             text-align: center;
         }
         .main-logo {
-            width: 86px;
-            height: 86px;
-            border-radius: 18px;
+            width: 96px;
+            height: 96px;
+            border-radius: 20px;
             border: 1px solid #333333;
             padding: 6px;
-            background: #000000;
-            margin-bottom: 18px;
+            background: #090909;
+            margin-bottom: 20px;
             object-fit: cover;
         }
         h1 {
-            font-size: 1.45rem;
+            font-size: 1.85rem;
             font-weight: 800;
-            letter-spacing: 0.8px;
-            margin-bottom: 8px;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
             color: #ffffff;
             text-transform: uppercase;
         }
         .subtitle {
-            font-size: 0.85rem;
+            font-size: 0.95rem;
             color: #999999;
-            margin-bottom: 22px;
-            line-height: 1.45;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        /* Input & Button Wrapper for Desktop & Mobile */
+        .search-area {
+            width: 100%;
+            max-width: 620px;
+            margin: 0 auto;
         }
 
         /* Input with Clear (X) Button */
         .input-group {
             position: relative;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
         .url-input {
             width: 100%;
             background: #121212;
             border: 1px solid #333333;
             color: #ffffff;
-            padding: 14px 42px 14px 14px;
-            border-radius: 10px;
-            font-size: 0.92rem;
+            padding: 16px 46px 16px 16px;
+            border-radius: 12px;
+            font-size: 1rem;
             text-align: center;
+            transition: border-color 0.2s;
         }
         .url-input:focus {
             border-color: #ffffff;
         }
         .clear-btn {
             position: absolute;
-            right: 10px;
+            right: 12px;
             top: 50%;
             transform: translateY(-50%);
-            width: 26px;
-            height: 26px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             border: 1px solid #3a3a3a;
             background: #1c1c1c;
             color: #ffffff;
-            font-size: 15px;
+            font-size: 16px;
             line-height: 1;
             cursor: pointer;
             display: none;
@@ -157,21 +169,25 @@
             background: #ffffff;
             color: #000000;
             border: none;
-            padding: 14px;
-            border-radius: 10px;
-            font-size: 0.98rem;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.05rem;
             font-weight: 700;
             cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-download:hover {
+            opacity: 0.92;
         }
         .btn-download:disabled {
             opacity: 0.6;
             cursor: not-allowed;
         }
 
-        /* Progress Bar (TikTok Cyan/Blue to Pink/Red Gradient) */
+        /* Progress Bar */
         .progress-wrapper {
             display: none;
-            margin-top: 14px;
+            margin-top: 18px;
             text-align: left;
         }
         .progress-track {
@@ -194,43 +210,46 @@
             justify-content: space-between;
             align-items: center;
             margin-top: 6px;
-            font-size: 0.78rem;
+            font-size: 0.82rem;
             color: #bbbbbb;
         }
 
         .status-msg {
-            margin-top: 10px;
-            font-size: 0.82rem;
+            margin-top: 12px;
+            font-size: 0.88rem;
             color: #bbbbbb;
-            min-height: 18px;
+            min-height: 20px;
         }
 
         /* Results Area */
         .results-container {
             display: none;
-            margin-top: 24px;
+            margin-top: 30px;
             border-top: 1px solid #222222;
-            padding-top: 22px;
+            padding-top: 26px;
             text-align: left;
+            max-width: 620px;
+            margin-left: auto;
+            margin-right: auto;
         }
         .post-meta-card {
-            background: #101010;
-            border: 1px solid #262626;
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 16px;
+            background: #0d0d0d;
+            border: 1px solid #222222;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 18px;
         }
         .post-top-row {
             display: flex;
-            gap: 12px;
+            gap: 14px;
             align-items: flex-start;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
         .preview-media {
-            width: 72px;
-            height: 92px;
+            width: 80px;
+            height: 100px;
             object-fit: cover;
-            border-radius: 8px;
+            border-radius: 10px;
             border: 1px solid #333333;
             background: #161616;
             flex-shrink: 0;
@@ -240,11 +259,11 @@
             flex: 1;
         }
         .video-desc {
-            font-size: 0.84rem;
+            font-size: 0.9rem;
             color: #ffffff;
             font-weight: 500;
-            margin-bottom: 4px;
-            line-height: 1.38;
+            margin-bottom: 6px;
+            line-height: 1.4;
             word-break: break-word;
             display: -webkit-box;
             -webkit-line-clamp: 3;
@@ -260,7 +279,7 @@
             background: none;
             border: none;
             color: #bbbbbb;
-            font-size: 0.76rem;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             padding: 0;
@@ -275,12 +294,12 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             color: #cccccc;
         }
         .author-avatar {
-            width: 22px;
-            height: 22px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             object-fit: cover;
             border: 1px solid #3a3a3a;
@@ -296,33 +315,33 @@
         .stats-row {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
+            gap: 8px;
             border-top: 1px solid #222222;
-            padding-top: 10px;
+            padding-top: 12px;
             text-align: center;
         }
         .stat-box {
-            background: #161616;
+            background: #141414;
             border: 1px solid #252525;
             border-radius: 8px;
-            padding: 6px 4px;
+            padding: 8px 4px;
         }
         .stat-val {
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             font-weight: 700;
             color: #ffffff;
         }
         .stat-lbl {
-            font-size: 0.68rem;
+            font-size: 0.72rem;
             color: #999999;
             margin-top: 2px;
         }
 
         .download-options-title {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 600;
             color: #888888;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
@@ -337,10 +356,10 @@
             justify-content: center;
             gap: 8px;
             width: 100%;
-            padding: 13px;
-            border-radius: 8px;
+            padding: 14px;
+            border-radius: 10px;
             font-weight: 600;
-            font-size: 0.88rem;
+            font-size: 0.92rem;
             text-decoration: none;
             cursor: pointer;
             border: 1px solid #333333;
@@ -355,14 +374,17 @@
             border-color: #ffffff;
         }
         .btn-secondary-bw {
-            background: #000000;
+            background: #0a0a0a;
             color: #ffffff;
+        }
+        .btn-secondary-bw:hover {
+            border-color: #666666;
         }
 
         /* Slideshow Photos & Selection */
         .slideshow-container {
             display: none;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
         .photo-toolbar {
             display: flex;
@@ -375,7 +397,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 0.82rem;
+            font-size: 0.85rem;
             color: #ffffff;
             cursor: pointer;
             user-select: none;
@@ -389,14 +411,19 @@
         .photo-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
+            gap: 12px;
             margin-top: 8px;
+        }
+        @media (min-width: 600px) {
+            .photo-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
         }
         .photo-item {
             position: relative;
             background: #111111;
             border: 1px solid #262626;
-            border-radius: 8px;
+            border-radius: 10px;
             padding: 8px;
             text-align: center;
         }
@@ -412,10 +439,10 @@
         }
         .photo-item img {
             width: 100%;
-            height: 110px;
+            height: 120px;
             object-fit: cover;
             border-radius: 6px;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
         .photo-dl-btn {
             display: block;
@@ -423,16 +450,16 @@
             background: #ffffff;
             color: #000000;
             border: none;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 700;
-            padding: 6px;
+            padding: 7px;
             border-radius: 6px;
             cursor: pointer;
         }
 
-        /* Download Another Video (SnapTik Style) */
+        /* Download Another Video */
         .another-wrap {
-            margin-top: 16px;
+            margin-top: 18px;
             text-align: center;
         }
         .btn-another {
@@ -440,9 +467,9 @@
             background: #0c0c0c;
             color: #cccccc;
             border: 1px solid #333333;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 0.86rem;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
         }
@@ -451,10 +478,12 @@
             color: #ffffff;
         }
 
-        /* Footer */
+        /* Bottom Footer */
         .footer {
+            width: 100%;
             text-align: center;
-            margin-top: 24px;
+            padding: 20px 0 10px 0;
+            margin-top: auto;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -467,7 +496,7 @@
             letter-spacing: 0.4px;
         }
         .contact-owner {
-            font-size: 11px;
+            font-size: 12px;
             color: #888888;
             text-decoration: none;
         }
@@ -475,127 +504,164 @@
             color: #ffffff;
             text-decoration: underline;
         }
+
+        /* Mobile Adjustments */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.45rem;
+            }
+            .subtitle {
+                font-size: 0.85rem;
+            }
+            .main-logo {
+                width: 84px;
+                height: 84px;
+            }
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
+    <!-- Top Navigation -->
     <div class="top-nav">
         <div class="brand">
-            <img src="/icon-512.png" alt="TikTok DL Icon" class="brand-icon" onerror="this.src='/logo.png'">
+            <img id="navLogo" src="/icon-512.png" alt="TikTok DL Icon" class="brand-icon" onerror="this.src='/logo.png'">
             <span class="brand-name">TikTok DL</span>
         </div>
         <button type="button" class="btn-install" id="installBtn">Install App</button>
     </div>
 
-    <div class="card">
-        <img src="/icon-512.png" alt="TikTok Downloader" class="main-logo" onerror="this.src='/logo.png'">
-        <h1>TikTok Downloader</h1>
-        <p class="subtitle">Download TikTok Videos (HD / No Watermark), Slideshow Photos & MP3 Audio</p>
+    <!-- Main Seamless Content -->
+    <div class="container">
+        <div class="card">
+            <img id="mainLogo" src="/icon-512.png" alt="TikTok Downloader" class="main-logo" onerror="this.src='/logo.png'">
+            <h1>TikTok Downloader</h1>
+            <p class="subtitle">Download TikTok Videos (HD / No Watermark), Slideshow Photos & MP3 Audio</p>
 
-        <div class="input-group">
-            <input type="url" id="tiktokUrl" class="url-input" placeholder="https://vt.tiktok.com/..." required oninput="toggleClearBtn()">
-            <button type="button" id="clearUrlBtn" class="clear-btn" title="Clear link" onclick="clearInputLink()">&times;</button>
-        </div>
-        <button type="button" onclick="fetchVideoData()" class="btn-download" id="searchBtn">Download Now</button>
+            <div class="search-area">
+                <div class="input-group">
+                    <input type="url" id="tiktokUrl" class="url-input" placeholder="https://vt.tiktok.com/..." required oninput="toggleClearBtn()">
+                    <button type="button" id="clearUrlBtn" class="clear-btn" title="Clear link" onclick="clearInputLink()">&times;</button>
+                </div>
+                <button type="button" onclick="fetchVideoData()" class="btn-download" id="searchBtn">Download Now</button>
 
-        <!-- Progress Bar -->
-        <div id="progressWrapper" class="progress-wrapper">
-            <div class="progress-track">
-                <div id="progressFill" class="progress-fill"></div>
+                <!-- Progress Bar -->
+                <div id="progressWrapper" class="progress-wrapper">
+                    <div class="progress-track">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span id="progressLabel">Processing...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+
+                <div id="statusMsg" class="status-msg"></div>
             </div>
-            <div class="progress-meta">
-                <span id="progressLabel">Processing...</span>
-                <span id="progressPercent">0%</span>
-            </div>
-        </div>
 
-        <div id="statusMsg" class="status-msg"></div>
-
-        <div id="results" class="results-container">
-            <!-- Post Creator & Engagement Stats (SnapTik Style) -->
-            <div class="post-meta-card">
-                <div class="post-top-row">
-                    <img id="previewImage" src="" alt="Preview" class="preview-media">
-                    <div class="post-info">
-                        <p id="videoDesc" class="video-desc"></p>
-                        <button type="button" id="readMoreBtn" class="read-more-btn" onclick="toggleDescription()">Read more</button>
-                        <div class="author-row">
-                            <img id="authorAvatar" src="" alt="Creator" class="author-avatar" onerror="this.style.display='none'">
-                            <span id="authorHandle" class="author-handle">@creator</span>
+            <div id="results" class="results-container">
+                <!-- Post Creator & Engagement Stats -->
+                <div class="post-meta-card">
+                    <div class="post-top-row">
+                        <img id="previewImage" src="" alt="Preview" class="preview-media">
+                        <div class="post-info">
+                            <p id="videoDesc" class="video-desc"></p>
+                            <button type="button" id="readMoreBtn" class="read-more-btn" onclick="toggleDescription()">Read more</button>
+                            <div class="author-row">
+                                <img id="authorAvatar" src="" alt="Creator" class="author-avatar" onerror="this.style.display='none'">
+                                <span id="authorHandle" class="author-handle">@creator</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div id="statViews" class="stat-val">0</div>
+                            <div class="stat-lbl">Views</div>
+                        </div>
+                        <div class="stat-box">
+                            <div id="statLikes" class="stat-val">0</div>
+                            <div class="stat-lbl">Likes</div>
+                        </div>
+                        <div class="stat-box">
+                            <div id="statComments" class="stat-val">0</div>
+                            <div class="stat-lbl">Comments</div>
+                        </div>
+                        <div class="stat-box">
+                            <div id="statShares" class="stat-val">0</div>
+                            <div class="stat-lbl">Shares</div>
                         </div>
                     </div>
                 </div>
-                <div class="stats-row">
-                    <div class="stat-box">
-                        <div id="statViews" class="stat-val">0</div>
-                        <div class="stat-lbl">Views</div>
+
+                <!-- Photo Slideshow Selection Section -->
+                <div id="photoSlideshow" class="slideshow-container">
+                    <p class="download-options-title">TikTok Photos Found:</p>
+                    <div class="photo-toolbar">
+                        <label class="select-all-label">
+                            <input type="checkbox" id="selectAllPhotos" checked onchange="toggleSelectAllPhotos()">
+                            <span>Select All Photos</span>
+                        </label>
                     </div>
-                    <div class="stat-box">
-                        <div id="statLikes" class="stat-val">0</div>
-                        <div class="stat-lbl">Likes</div>
-                    </div>
-                    <div class="stat-box">
-                        <div id="statComments" class="stat-val">0</div>
-                        <div class="stat-lbl">Comments</div>
-                    </div>
-                    <div class="stat-box">
-                        <div id="statShares" class="stat-val">0</div>
-                        <div class="stat-lbl">Shares</div>
+                    <div id="photoGrid" class="photo-grid"></div>
+                </div>
+
+                <!-- Download Buttons List -->
+                <div id="downloadOptions">
+                    <p class="download-options-title">Select Quality to Download:</p>
+                    <div class="btn-group">
+                        <button type="button" id="dlBulkPhotos" class="option-btn btn-primary-bw" style="display: none;" onclick="downloadSelectedPhotos()">
+                            Download All Selected Photos
+                        </button>
+                        <button type="button" id="dlHdNoWm" class="option-btn btn-primary-bw">
+                            Download HD Video (No Watermark)
+                        </button>
+                        <button type="button" id="dlNoWm" class="option-btn btn-secondary-bw">
+                            Download Standard Video (No Watermark)
+                        </button>
+                        <button type="button" id="dlWm" class="option-btn btn-secondary-bw">
+                            Download Watermark Video
+                        </button>
+                        <button type="button" id="dlAudio" class="option-btn btn-secondary-bw">
+                            Download Audio (MP3 / Sound)
+                        </button>
                     </div>
                 </div>
-            </div>
 
-            <!-- Photo Slideshow Selection Section -->
-            <div id="photoSlideshow" class="slideshow-container">
-                <p class="download-options-title">TikTok Photos Found:</p>
-                <div class="photo-toolbar">
-                    <label class="select-all-label">
-                        <input type="checkbox" id="selectAllPhotos" checked onchange="toggleSelectAllPhotos()">
-                        <span>Select All Photos</span>
-                    </label>
-                </div>
-                <div id="photoGrid" class="photo-grid"></div>
-            </div>
-
-            <!-- Download Buttons List -->
-            <div id="downloadOptions">
-                <p class="download-options-title">Select Quality to Download:</p>
-                <div class="btn-group">
-                    <button type="button" id="dlBulkPhotos" class="option-btn btn-primary-bw" style="display: none;" onclick="downloadSelectedPhotos()">
-                        Download All Selected Photos
-                    </button>
-                    <button type="button" id="dlHdNoWm" class="option-btn btn-primary-bw">
-                        Download HD Video (No Watermark)
-                    </button>
-                    <button type="button" id="dlNoWm" class="option-btn btn-secondary-bw">
-                        Download Standard Video (No Watermark)
-                    </button>
-                    <button type="button" id="dlWm" class="option-btn btn-secondary-bw">
-                        Download Watermark Video
-                    </button>
-                    <button type="button" id="dlAudio" class="option-btn btn-secondary-bw">
-                        Download Audio (MP3 / Sound)
+                <!-- Download Another Video -->
+                <div class="another-wrap">
+                    <button type="button" class="btn-another" onclick="resetForAnotherVideo()">
+                        Download Another Video
                     </button>
                 </div>
             </div>
-
-            <!-- Download Another Video -->
-            <div class="another-wrap">
-                <button type="button" class="btn-another" onclick="resetForAnotherVideo()">
-                    Download Another Video
-                </button>
-            </div>
-        </div>
-
-        <div class="footer">
-            <div class="powered-by">Powered By Chamidu Dilshan</div>
-            <a href="https://t.me/dilshan7878?text=TIK%20TOK%20DL" target="_blank" rel="noopener noreferrer" class="contact-owner">Contact Owner</a>
         </div>
     </div>
-</div>
+
+    <!-- Bottom Footer -->
+    <footer class="footer">
+        <div class="powered-by">© Powered By Chamidu Dilshan</div>
+        <a href="https://t.me/dilshan7878?text=TIK%20TOK%20DL" target="_blank" rel="noopener noreferrer" class="contact-owner">Contact Owner</a>
+    </footer>
 
 <script>
+    // ==========================================
+    // 0. LOGO CONFIGURATION (Change Logo Here)
+    // ==========================================
+    // ඔබේ අලුත් Logo එකේ URL එක හෝ file path එක පහත ලබා දෙන්න:
+    const CUSTOM_LOGO_URL = "/icon-512.png";
+
+    function applyCustomLogo() {
+        if (CUSTOM_LOGO_URL) {
+            const navLogo = document.getElementById('navLogo');
+            const mainLogo = document.getElementById('mainLogo');
+            const favicon = document.getElementById('faviconLink');
+            if (navLogo) navLogo.src = CUSTOM_LOGO_URL;
+            if (mainLogo) mainLogo.src = CUSTOM_LOGO_URL;
+            if (favicon) favicon.href = CUSTOM_LOGO_URL;
+        }
+    }
+    applyCustomLogo();
+
     // 1. PWA Install Logic
     let deferredPrompt;
     const installBtn = document.getElementById('installBtn');
@@ -730,7 +796,7 @@
         setProgressValue(0, 'Processing...');
     }
 
-    // 5. Number Formatting Helper (e.g. 86.3K, 1.2M)
+    // 5. Number Formatting Helper
     function formatCount(num) {
         const n = Number(num);
         if (!Number.isFinite(n) || n < 0) return '0';
@@ -739,7 +805,7 @@
         return String(n);
     }
 
-    // 6. Direct Blob Download with Real Stream Progress (No New Tab)
+    // 6. Direct Blob Download with Real Stream Progress
     async function triggerDirectDownload(url, filename, btnEl, useOwnProgress = true) {
         const statusMsg = document.getElementById('statusMsg');
         if (!url) return false;
@@ -907,7 +973,7 @@
             const rawUsername = author.unique_id || author.id || 'creator';
             const displayAuthor = rawUsername.startsWith('@') ? rawUsername : `@${rawUsername}`;
 
-            document.getElementById('previewImage').src = data.cover || data.origin_cover || '/icon-512.png';
+            document.getElementById('previewImage').src = data.cover || data.origin_cover || CUSTOM_LOGO_URL;
             setupDescriptionClamp(data.title || 'TikTok Media');
 
             const avatarEl = document.getElementById('authorAvatar');
